@@ -5,7 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ZIPPY, C.A. - Plataforma Multimodal • Calabozo, Venezuela</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            pointer-events: auto !important;
+            -webkit-user-select: text;
+            user-select: text;
+        }
         body {
             background-color: #090b08;
             color: #f1f5f9;
@@ -20,12 +28,16 @@
             border-radius: 12px;
             padding: 8px;
             background-color: #0b0d0a;
+            position: relative;
+            z-index: 1;
         }
         .container {
             background-color: #121611;
             border: 2px solid #a3e635;
             border-radius: 10px;
             padding: 16px 14px;
+            position: relative;
+            z-index: 2;
         }
         h1 {
             color: #a3e635;
@@ -98,7 +110,7 @@
             border-radius: 4px;
             padding: 8px 10px;
             font-size: 0.78em;
-            line-height: 1.4;
+            line-height: 1.45;
             color: #ecfccb;
             margin-bottom: 10px;
         }
@@ -265,12 +277,12 @@
 
         <!-- Pestañas -->
         <div class="nav-tabs">
-            <button id="tabCotizador" class="active" onclick="switchTab('cotizador', this)">Cotizador</button>
-            <button id="tabFiscal" onclick="switchTab('fiscal', this)">Fiscal Línea</button>
-            <button id="tabBuses" onclick="switchTab('buses', this)">Dueños Buses</button>
-            <button id="tabWallets" onclick="switchTab('wallets', this)">Wallets</button>
-            <button id="tabAfiliaciones" onclick="switchTab('afiliaciones', this)">Afiliaciones</button>
-            <button id="tabCEO" onclick="switchTab('ceo', this)">Panel CEO</button>
+            <button type="button" id="tabCotizador" class="active" onclick="switchTab('cotizador', this)">Cotizador</button>
+            <button type="button" id="tabFiscal" onclick="switchTab('fiscal', this)">Fiscal Línea</button>
+            <button type="button" id="tabBuses" onclick="switchTab('buses', this)">Dueños Buses</button>
+            <button type="button" id="tabWallets" onclick="switchTab('wallets', this)">Wallets</button>
+            <button type="button" id="tabAfiliaciones" onclick="switchTab('afiliaciones', this)">Afiliaciones</button>
+            <button type="button" id="tabCEO" onclick="switchTab('ceo', this)">Panel CEO</button>
         </div>
 
         <!-- 1. COTIZADOR / SOLICITUD -->
@@ -280,7 +292,8 @@
                 <p class="desc">Indica tu ruta. La Torre de Control calculará la distancia y tarifa exacta por WhatsApp.</p>
 
                 <div class="tarifa-note">
-                    <strong>Tarifas ref. (BCV):</strong> Moto mínima/corta $2 · larga $3 (día/noche/trasnoche) | Taxi corta/larga según ruta y horario.
+                    <strong>🏍️ Mototaxi (BCV):</strong> Día: Corta $2 | Larga $3 • Noche: Corta $3 | Larga $5 • Trasnoche: Única $8<br>
+                    <strong>🚕 Taxi Ejecutivo (BCV):</strong> Día: Corta $3 | Larga $5 • Noche: Corta $5 | Larga $8 • Trasnoche: Única $15
                 </div>
 
                 <label for="servicioRuta">Seleccione el Servicio:</label>
@@ -291,17 +304,25 @@
                     <option value="ZIPPY Carga / Flete">ZIPPY Carga / Flete</option>
                 </select>
 
-                <label for="franjaCarrera">Franja / Tipo de Carrera:</label>
-                <select id="franjaCarrera" onchange="actualizarTarifaRef()">
-                    <option value="Día - Carrera Corta (Moto $2)">Día - Carrera Corta (Moto $2)</option>
-                    <option value="Día - Carrera Larga (Moto $3)">Día - Carrera Larga (Moto $3)</option>
-                    <option value="Noche - Carrera Corta">Noche - Carrera Corta</option>
-                    <option value="Noche - Carrera Larga">Noche - Carrera Larga</option>
-                    <option value="Trasnoche - Tarifa Única">Trasnoche - Tarifa Única</option>
-                </select>
+                <div id="bloqueCarrera">
+                    <label for="franjaCarrera">Franja Horaria:</label>
+                    <select id="franjaCarrera" onchange="actualizarTarifaRef()">
+                        <option value="dia">☀️ Día (6:00 a.m. – 7:00 p.m.)</option>
+                        <option value="noche">🌙 Noche (7:00 p.m. – 12:00 a.m.)</option>
+                        <option value="trasnoche">⚡ Trasnoche (12:00 a.m. – 6:00 a.m.)</option>
+                    </select>
+
+                    <div id="bloqueTipoCarrera">
+                        <label for="tipoCarrera">Tipo de Carrera (Corta / Larga):</label>
+                        <select id="tipoCarrera" onchange="actualizarTarifaRef()">
+                            <option value="corta">Carrera Corta</option>
+                            <option value="larga">Carrera Larga</option>
+                        </select>
+                    </div>
+                </div>
 
                 <div id="montoRefBox" class="tarifa-note" style="margin-top:8px;">
-                    <strong>Monto estimado:</strong> $2.00 (Mínima / corta moto) — Cancelación por WhatsApp al enviar.
+                    <strong>Monto estimado:</strong> $2.00 — Mototaxi • Día • Carrera Corta (tasa BCV del día).
                 </div>
 
                 <label for="origenRuta">Punto de Origen (¿Dónde te buscamos?):</label>
@@ -310,7 +331,7 @@
                 <label for="destinoRuta">Punto de Destino (¿A dónde vas?):</label>
                 <input type="text" id="destinoRuta" placeholder="Ej: Centro Carrera 12...">
 
-                <button class="btn-lime" onclick="enviarRutaWhatsApp()">Enviar Ruta a Torre de Control</button>
+                <button type="button" class="btn-lime" onclick="enviarRutaWhatsApp()">Enviar Ruta a Torre de Control</button>
             </div>
         </div>
 
@@ -323,7 +344,7 @@
                 <label for="buscarUnidad">Buscar Unidad Registrada (Placa o N° Control):</label>
                 <input type="text" id="buscarUnidad" placeholder="Ej: Control #12 / Placa A12">
 
-                <button class="btn-outline-lime" onclick="alert('Unidad verificada en base de datos. Expediente y fotos validados.')">🔍 Verificar Unidad en Base de Datos</button>
+                <button type="button" class="btn-outline-lime" onclick="alert('Unidad verificada en base de datos. Expediente y fotos validados.')">🔍 Verificar Unidad en Base de Datos</button>
 
                 <div class="info-box">
                     <div class="info-box-title">📊 Estado de la Unidad en Pista:</div>
@@ -339,7 +360,7 @@
                     <option value="fuera">🔴 Retirado / Fuera de Servicio</option>
                 </select>
 
-                <button class="btn-lime" onclick="alert('Despacho en andén actualizado correctamente.')">Actualizar Despacho en Andén</button>
+                <button type="button" class="btn-lime" onclick="alert('Despacho en andén actualizado correctamente.')">Actualizar Despacho en Andén</button>
             </div>
 
             <div class="card">
@@ -347,15 +368,15 @@
 
                 <input type="file" id="inputFotoPasaje" accept="image/*" capture="environment" style="display:none;" onchange="mostrarFotoPasaje(this)">
 
-                <button class="btn-outline-lime" onclick="document.getElementById('inputFotoPasaje').click()">📷 Escanear QR / Tomar Foto del Pasaje</button>
+                <button type="button" class="btn-outline-lime" onclick="document.getElementById('inputFotoPasaje').click()">📷 Escanear QR / Tomar Foto del Pasaje</button>
 
                 <div id="boxFotoPasaje" class="preview-pasaje" style="display:none;">
                     <div id="nombreFotoPasaje" style="font-size:0.8em; color:#a3e635; font-weight:bold;"></div>
                     <img id="imgFotoPasaje" src="" alt="Foto del pasaje">
-                    <button class="btn-lime" style="margin-top:8px;" onclick="reportarFotoPasajeWhatsApp()">Validar y Enviar Foto a WhatsApp</button>
+                    <button type="button" class="btn-lime" style="margin-top:8px;" onclick="reportarFotoPasajeWhatsApp()">Validar y Enviar Foto a WhatsApp</button>
                 </div>
 
-                <button class="btn-lime" onclick="alert('Unidad extra / avance habilitado en pista.')">🚌 Habilitar Unidad Extra / Avance</button>
+                <button type="button" class="btn-lime" onclick="alert('Unidad extra / avance habilitado en pista.')">🚌 Habilitar Unidad Extra / Avance</button>
             </div>
         </div>
 
@@ -388,11 +409,11 @@
                 </div>
 
                 <label>📸 Carga de Registro Fotográfico de Rigor:</label>
-                <button class="btn-upload" onclick="alert('Registro fotográfico 1: Fe de Vida (Rostro del Chófer).')">📷 1. Fe de Vida (Rostro del Chófer)</button>
-                <button class="btn-upload" onclick="alert('Registro fotográfico 2: Foto Frontal del Autobús.')">📷 2. Foto Frontal del Autobús</button>
-                <button class="btn-upload" onclick="alert('Registro fotográfico 3: Foto Lateral Izquierda.')">📷 3. Foto Lateral Izquierda</button>
-                <button class="btn-upload" onclick="alert('Registro fotográfico 4: Foto Lateral Derecha.')">📷 4. Foto Lateral Derecha</button>
-                <button class="btn-upload" onclick="alert('Registro fotográfico 5: Foto Parte Trasera del Autobús.')">📷 5. Foto Parte Trasera del Autobús</button>
+                <button type="button" class="btn-upload" onclick="alert('Registro fotográfico 1: Fe de Vida (Rostro del Chófer).')">📷 1. Fe de Vida (Rostro del Chófer)</button>
+                <button type="button" class="btn-upload" onclick="alert('Registro fotográfico 2: Foto Frontal del Autobús.')">📷 2. Foto Frontal del Autobús</button>
+                <button type="button" class="btn-upload" onclick="alert('Registro fotográfico 3: Foto Lateral Izquierda.')">📷 3. Foto Lateral Izquierda</button>
+                <button type="button" class="btn-upload" onclick="alert('Registro fotográfico 4: Foto Lateral Derecha.')">📷 4. Foto Lateral Derecha</button>
+                <button type="button" class="btn-upload" onclick="alert('Registro fotográfico 5: Foto Parte Trasera del Autobús.')">📷 5. Foto Parte Trasera del Autobús</button>
 
                 <div class="info-box">
                     <div class="info-box-title">🏦 Pago Móvil del Dueño (Para Recibir Liquidación 90%)</div>
@@ -411,7 +432,7 @@
                     <input type="text" id="telDueno" placeholder="Ej: 0414-1234567">
                 </div>
 
-                <button class="btn-lime" onclick="alert('Autobús y chófer afiliados. Expediente guardado.')">Afiliar Chófer y Guardar Autobús ($60)</button>
+                <button type="button" class="btn-lime" onclick="alert('Autobús y chófer afiliados. Expediente guardado.')">Afiliar Chófer y Guardar Autobús ($60)</button>
             </div>
         </div>
 
@@ -423,14 +444,14 @@
                     Estatus: <span id="estadoGPS">Fuera de Servicio</span>
                     <span id="indicadorGPS" class="status-online"></span>
                 </div>
-                <button class="btn-lime" onclick="alternarGPS()">Ponerse EN LÍNEA</button>
+                <button type="button" class="btn-lime" onclick="alternarGPS()">Ponerse EN LÍNEA</button>
             </div>
 
             <div class="card">
                 <div class="card-title">💳 ZIPPY Wallet (80% Líquido)</div>
                 <div class="desc" style="margin-bottom:4px;">Saldo disponible para retiro:</div>
                 <div class="stat-big">$58.00 USD</div>
-                <button class="btn-lime" onclick="alert('Solicitud de retiro enviada vía Pago Móvil.')">Retirar vía Pago Móvil</button>
+                <button type="button" class="btn-lime" onclick="alert('Solicitud de retiro enviada vía Pago Móvil.')">Retirar vía Pago Móvil</button>
             </div>
         </div>
 
@@ -451,25 +472,4 @@
                 <label for="nombreConductor">Nombre del Conductor:</label>
                 <input type="text" id="nombreConductor" placeholder="Ej: José Rodríguez">
 
-                <label for="placaRegistro">Placa / N° de Registro:</label>
-                <input type="text" id="placaRegistro" placeholder="Ej: Placa o ID">
-
-                <div class="info-box">
-                    <strong>📋 Requisitos Obligatorios del Expediente:</strong> Cédula, RIF, Licencia y Certificado Médico. Documentos del Vehículo y Carta de Residencia.
-                </div>
-
-                <div class="card-title" style="margin-top:14px;">📂 Carga de Documentos</div>
-
-                <label for="docCedula">Cédula de Identidad:</label>
-                <input type="file" id="docCedula">
-
-                <label for="docRif">RIF Vigente:</label>
-                <input type="file" id="docRif">
-
-                <label for="docLicencia">Licencia de Conducir:</label>
-                <input type="file" id="docLicencia">
-
-                <label for="docMedico">Certificado Médico:</label>
-                <input type="file" id="docMedico">
-
-                <labe
+                <
